@@ -31,7 +31,7 @@ def create_app(test_config=None):
         ADMIN_PASSWORD=os.getenv("ADMIN_PASSWORD"),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
-        SESSION_COOKIE_SECURE=False,
+        SESSION_COOKIE_SECURE=os.getenv("VERCEL") == "1",
         REMEMBER_COOKIE_HTTPONLY=True,
         REMEMBER_COOKIE_SAMESITE="Lax",
     )

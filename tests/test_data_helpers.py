@@ -27,8 +27,15 @@ class DataHelpersTests(unittest.TestCase):
         )
         self.assertEqual(record["amount"], Decimal128(Decimal("18.25")))
 
+    def test_credit_card_account_can_have_negative_balance(self):
+        record = self.parse(
+            "accounts",
+            {"name": "Card", "kind": "Credit", "balance": "-42.75"},
+        )
+        self.assertEqual(record["balance"], Decimal128(Decimal("-42.75")))
+
     def test_invalid_money_is_rejected(self):
-        for amount in ("-1.00", "NaN", "not-money"):
+        for amount in ("-1.00", "NaN", "not-money", "999999999999999999999999999999999.00"):
             with self.subTest(amount=amount), self.assertRaises(ValueError):
                 self.parse(
                     "transactions",
@@ -77,6 +84,18 @@ class DataHelpersTests(unittest.TestCase):
         self.assertEqual(period_bounds("day", anchor), ("2026-12-08", "2026-12-09"))
         self.assertEqual(period_bounds("week", anchor), ("2026-12-07", "2026-12-14"))
         self.assertEqual(period_bounds("month", anchor), ("2026-12-01", "2027-01-01"))
+
+    def test_event_end_must_be_after_start(self):
+        with self.assertRaisesRegex(ValueError, "after the start"):
+            self.parse(
+                "calendar",
+                {
+                    "title": "Appointment",
+                    "start": "2026-12-08T15:00",
+                    "end": "2026-12-08T14:00",
+                    "category": "Personal",
+                },
+            )
 
 
 if __name__ == "__main__":

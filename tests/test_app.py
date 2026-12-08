@@ -99,6 +99,24 @@ class AppFlowTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         response.close()
 
+    def test_invalid_timezone_is_reported_without_server_error(self):
+        self.sign_in()
+        response = self.client.post(
+            "/settings",
+            data={"currency": "USD", "timezone": "/"},
+            follow_redirects=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"valid IANA timezone", response.data)
+        self.assertIsNone(self.mongo.database.settings.find_one({"_id": "owner"}))
+
+    def test_all_current_modules_render(self):
+        self.sign_in()
+        for module in ("transactions", "budgets", "goals", "accounts", "calendar", "notes"):
+            with self.subTest(module=module):
+                response = self.client.get(f"/{module}")
+                self.assertEqual(response.status_code, 200)
+
 
 if __name__ == "__main__":
     unittest.main()

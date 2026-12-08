@@ -151,11 +151,18 @@ def parse_fields(config):
                 amount = Decimal(raw).quantize(Decimal("0.01"))
             except InvalidOperation as error:
                 raise ValueError(f"{label} must be a valid amount.") from error
-            if not amount.is_finite():
-                raise ValueError(f"{label} must be a finite amount.")
-            if amount < 0:
+            if not amount.is_finite() or len(amount.as_tuple().digits) > 34:
+                raise ValueError(
+                    f"{label} must be finite and within MongoDB's supported precision."
+                )
+            if amount < 0 and not (
+                config["collection"] == "accounts" and name == "balance"
+            ):
                 raise ValueError(f"{label} cannot be negative.")
-            result[name] = Decimal128(amount)
+            try:
+                result[name] = Decimal128(amount)
+            except InvalidOperation as error:
+                raise ValueError(f"{label} is outside the supported amount range.") from error
         elif field_type == "number":
             try:
                 number = int(raw)
@@ -195,6 +202,9 @@ def parse_fields(config):
     now = datetime.now(timezone.utc)
     result["updated_at"] = now
     result.setdefault("created_at", now)
+    if config["collection"] == "events" and result.get("end"):
+        if result["end"] <= result["start"]:
+            raise ValueError("End time must be after the start time.")
     return result
 
 
@@ -445,7 +455,7 @@ def settings():
         else:
             try:
                 ZoneInfo(timezone)
-            except ZoneInfoNotFoundError:
+            except (ZoneInfoNotFoundError, ValueError):
                 flash("Enter a valid IANA timezone, such as Europe/London.", "error")
             else:
                 settings_collection.update_one(

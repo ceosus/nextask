@@ -37,7 +37,7 @@
               {% for option in field[4] %}<option value="{{ option }}" {% if value == option or (not value and loop.first) %}selected{% endif %}>{% if name == "kind" and option == "Credit" %}↗ Credit — money in{% elif name == "kind" and option == "Debit" %}↘ Debit — money out{% else %}{{ option }}{% endif %}</option>{% endfor %}
             </select>
             {% elif kind == "money" %}
-            <input type="number" name="{{ name }}" min="0" step="0.01" value="{{ value }}" {% if required %}required{% endif %}>
+            <input type="number" name="{{ name }}" min="{{ '-999999999999.99' if module == 'accounts' and name == 'balance' else '0' }}" step="0.01" value="{{ value }}" {% if required %}required{% endif %}>
             {% elif kind == "number" %}
             <input type="number" name="{{ name }}" min="0" max="100" step="1" value="{{ value if value != '' else 0 }}" {% if required %}required{% endif %}>
             {% else %}

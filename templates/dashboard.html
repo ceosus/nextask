@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Your overview{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">YOUR MONEY CONTROL ROOM <span class="eyebrow-dot"></span></p>
+      <h1>Own your<br><em>numbers.</em></h1>
+      <p class="hero-date">{{ today.strftime("%A, %B %d") }} <span>·</span> {{ today.strftime("%I:%M %p") }} <span>·</span> Money in motion.</p>
+      <a class="button button-dark hero-cta" href="{{ url_for('main.collection_page', module='transactions') }}#quick-add">＋ Add transaction</a>
+    </div>
+    <div class="hero-shape" aria-hidden="true"><span>💳</span><small>CASH FLOW<br>IN MOTION</small></div>
+  </section>
+
+  <section class="summary-grid" aria-label="Monthly finances">
+    <article class="summary-card summary-ink">
+      <p class="card-label">DEBITS THIS MONTH <span>↘</span></p>
+      <p class="summary-value">{{ currency }} {{ "{:,.2f}".format(monthly_spending) }}</p>
+      <p class="summary-note">Money out this month.</p>
+    </article>
+    <article class="summary-card summary-lime">
+      <p class="card-label">CREDITS THIS MONTH <span>↗</span></p>
+      <p class="summary-value">{{ currency }} {{ "{:,.2f}".format(monthly_income) }}</p>
+      <p class="summary-note">Money in this month.</p>
+    </article>
+    <a class="summary-card summary-coral" href="{{ url_for('main.collection_page', module='accounts') }}">
+      <p class="card-label">CASH FLOW <span>💸</span></p>
+      <p class="summary-value">{{ currency }} {{ "{:,.2f}".format(monthly_income - monthly_spending) }}</p>
+      <p class="summary-note">Credits minus debits.</p>
+    </a>
+  </section>
+
+  <section class="content-grid">
+    <article class="panel panel-agenda">
+      <div class="panel-heading"><div><p class="eyebrow">DATES THAT MATTER</p><h2>On the horizon<span class="period">.</span></h2></div><a class="text-link" href="{{ url_for('main.collection_page', module='calendar') }}">Full calendar ↗</a></div>
+      {% if events %}
+        <ul class="agenda-list">{% for event in events %}<li><span class="agenda-date">{{ event.start[:10] if event.start else "—" }}</span><div><strong>{{ event.title }}</strong><small>{{ event.category }}{% if event.location %} · {{ event.location }}{% endif %}</small></div><span class="agenda-arrow">↗</span></li>{% endfor %}</ul>
+      {% else %}<div class="empty-inline"><span class="empty-star">✳</span><p>Your calendar is clear. Add an event when something is worth saving a spot for.</p><a class="text-link" href="{{ url_for('main.collection_page', module='calendar') }}">Add an event ↗</a></div>{% endif %}
+    </article>
+
+    <div class="right-stack">
+      <article class="panel transaction-panel">
+        <div class="panel-heading"><div><p class="eyebrow">THE LATEST MOVEMENT</p><h2>Money moves<span class="period">.</span></h2></div><a class="text-link" href="{{ url_for('main.collection_page', module='transactions') }}">All activity ↗</a></div>
+        {% if transactions %}<ul class="simple-list">{% for transaction in transactions %}<li><span class="money-mark">{{ "↘" if transaction.kind in ["Debit", "Expense"] else "↗" }}</span><div><strong>{{ transaction.title }}</strong><small>{{ transaction.category }} · {{ transaction.date }}</small></div><b>{{ transaction.amount }}</b></li>{% endfor %}</ul>{% else %}<p class="muted">Your first credit or debit will show up here.</p>{% endif %}
+      </article>
+      <article class="panel spending-panel">
+        <div class="panel-heading"><div><p class="eyebrow">THIS MONTH, BY CATEGORY</p><h2>Spending shape<span class="period">.</span></h2></div><a class="text-link" href="{{ url_for('main.collection_page', module='transactions') }}">Details ↗</a></div>
+        {% if expense_breakdown %}
+          <ul class="spending-list">{% for item in expense_breakdown %}<li><div class="spending-label"><strong>{{ item.category }}</strong><span>{{ currency }} {{ "{:,.2f}".format(item.amount) }}</span></div><div class="spending-track" role="img" aria-label="{{ item.category }} spending: {{ item.percent }} percent of the largest category"><span style="width: {{ item.percent }}%"></span></div></li>{% endfor %}</ul>
+        {% else %}
+          <p class="muted">Your category breakdown will take shape after you log a few expenses.</p>
+        {% endif %}
+      </article>
+    </div>
+  </section>
+  <section class="quick-actions"><p class="eyebrow">A QUICK START</p><a href="{{ url_for('main.collection_page', module='transactions') }}">💳 Log a transaction</a><a href="{{ url_for('main.collection_page', module='accounts') }}">🏦 Add an account</a><a href="{{ url_for('main.collection_page', module='calendar') }}">📅 Add to calendar</a><a href="{{ url_for('main.collection_page', module='notes') }}">✍️ Capture a note</a></section>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f0e7">
+  <title>{% block title %}NexTask{% endblock %} · NexTask</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/build.css') }}">
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  {% if current_user.is_authenticated %}
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('main.dashboard') }}"><span class="brand-mark">N</span><span>NexTask<span class="brand-period">.</span></span></a>
+      <p class="nav-caption">MONEY, BEAUTIFULLY IN ORDER</p>
+      <nav class="nav-list">
+        <a class="nav-link {{ 'is-active' if request.endpoint == 'main.dashboard' else '' }}" href="{{ url_for('main.dashboard') }}">💰 <span>Overview</span></a>
+        <a class="nav-link {{ 'is-active' if request.view_args and request.view_args.get('module') in ['transactions', 'budgets', 'goals', 'accounts'] else '' }}" href="{{ url_for('main.collection_page', module='transactions') }}">↗ <span>Finance</span></a>
+        <a class="nav-link {{ 'is-active' if request.view_args and request.view_args.get('module') == 'calendar' else '' }}" href="{{ url_for('main.collection_page', module='calendar') }}">📅 <span>Calendar</span></a>
+        <a class="nav-link {{ 'is-active' if request.view_args and request.view_args.get('module') == 'notes' else '' }}" href="{{ url_for('main.collection_page', module='notes') }}">📝 <span>Notes</span></a>
+        <a class="nav-link {{ 'is-active' if request.endpoint == 'main.settings' else '' }}" href="{{ url_for('main.settings') }}">⚙️ <span>Settings</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="private-badge"><span aria-hidden="true">●</span> PRIVATE WORKSPACE</span>
+        <form action="{{ url_for('auth.logout') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="logout-button" type="submit">Sign out <span aria-hidden="true">↗</span></button>
+        </form>
+      </div>
+    </aside>
+    <main id="main-content" class="main-content">
+      <header class="mobile-header">
+        <a class="brand" href="{{ url_for('main.dashboard') }}"><span class="brand-mark">N</span><span>NexTask<span class="brand-period">.</span></span></a>
+        <div class="mobile-header-actions">
+          <details class="mobile-more">
+            <summary aria-label="Open all modules">More <span aria-hidden="true">＋</span></summary>
+            <nav aria-label="All modules">
+              <a href="{{ url_for('main.collection_page', module='transactions') }}">Transactions</a>
+              <a href="{{ url_for('main.collection_page', module='budgets') }}">Budgets</a>
+              <a href="{{ url_for('main.collection_page', module='goals') }}">Savings goals</a>
+              <a href="{{ url_for('main.collection_page', module='accounts') }}">Accounts & wallets</a>
+              <a href="{{ url_for('main.settings') }}">Settings</a>
+              <form action="{{ url_for('auth.logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Sign out</button></form>
+            </nav>
+          </details>
+          <a class="mobile-settings" href="{{ url_for('main.settings') }}" aria-label="Settings">⚙</a>
+        </div>
+      </header>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="toast-stack" aria-live="polite">{% for category, message in messages %}<div class="toast toast-{{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+      <footer class="page-footer"><span>YOUR LIFE, IN GOOD ORDER.</span><span>MADE FOR YOU · {{ current_year }}</span></footer>
+    </main>
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <a href="{{ url_for('main.dashboard') }}"><span>💰</span>Home</a>
+      <a href="{{ url_for('main.collection_page', module='transactions') }}"><span>↗</span>Finance</a>
+      <a href="{{ url_for('main.collection_page', module='calendar') }}"><span>📅</span>Calendar</a>
+      <a href="{{ url_for('main.collection_page', module='notes') }}"><span>📝</span>Notes</a>
+    </nav>
+  </div>
+  {% else %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="toast-stack" aria-live="polite">{% for category, message in messages %}<div class="toast toast-{{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    {% block public_content %}{% endblock %}
+  {% endif %}
+</body>
+</html>

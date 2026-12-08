@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block public_content %}
+<main class="auth-page">
+  <div class="auth-art" aria-hidden="true"><span class="auth-shape"></span><span class="auth-stamp">YOUR SPACE<br>YOUR PACE</span></div>
+  <section class="auth-card">
+    <a class="brand" href="{{ url_for('auth.login') }}"><span class="brand-mark">N</span><span>NexTask<span class="brand-period">.</span></span></a>
+    <p class="eyebrow">A PRIVATE LITTLE UNIVERSE</p>
+    <h1>Good to<br><em>have you</em><br>back.</h1>
+    <p class="muted">Sign in to pick up where you left off.</p>
+    <form method="post" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Username<input name="username" autocomplete="username" required autofocus></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+      <button class="button button-dark button-wide" type="submit">Enter your workspace <span aria-hidden="true">↗</span></button>
+    </form>
+    <p class="auth-private"><span>●</span> PRIVATE BY DESIGN. YOUR DATA STAYS YOURS.</p>
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <header class="section-hero">
+    <div><p class="eyebrow">MAKE THIS SPACE YOURS</p><h1>Settings<span class="period">.</span></h1><p class="section-description">A few preferences, with privacy at the center.</p></div>
+    <span class="section-number" aria-hidden="true">✳</span>
+  </header>
+  <div class="settings-grid">
+    <section class="panel settings-panel">
+      <p class="eyebrow">YOUR DEFAULTS</p><h2>Money & time<span class="period">.</span></h2>
+      <form method="post" class="stack-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Currency code<input name="currency" value="{{ preferences.get('currency', 'USD') }}" maxlength="3" pattern="[A-Za-z]{3}" required><small>Three-letter code, such as USD, EUR, or INR.</small></label>
+        <label>Timezone<input name="timezone" value="{{ preferences.get('timezone', 'UTC') }}" placeholder="Europe/London" required><small>Use an IANA timezone name (for example, America/New_York). This sets your dashboard clock and calendar ranges.</small></label>
+        <button class="button button-dark" type="submit">Save preferences ↗</button>
+      </form>
+    </section>
+    <section class="panel settings-panel">
+      <p class="eyebrow">ACCOUNT & PRIVACY</p><h2>Keep it yours<span class="period">.</span></h2>
+      <form method="post" action="{{ url_for('auth.update_profile') }}" class="stack-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Username<input name="username" value="{{ current_user.username }}" autocomplete="username" required></label>
+        <label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label>
+        <label>New password <span class="muted">(optional)</span><input type="password" name="new_password" minlength="12" autocomplete="new-password"><small>At least 12 characters. Leave blank to keep your current password.</small></label>
+        <button class="button button-outline" type="submit">Update account ↗</button>
+      </form>
+    </section>
+    <section class="panel settings-panel backup-panel">
+      <p class="eyebrow">YOUR DATA BELONGS TO YOU</p><h2>Take it with you<span class="period">.</span></h2>
+      <p class="muted">Export your personal records and preferences as a JSON backup. Keep the downloaded file somewhere private and secure.</p>
+      <a class="button button-lime" href="{{ url_for('main.export_backup') }}">Download backup ↓</a>
+    </section>
+  </div>
+</div>
+{% endblock %}

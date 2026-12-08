@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ config.title }}{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <header class="section-hero">
+    <div><p class="eyebrow">{{ config.eyebrow }}</p><h1>{{ config.title }}<span class="period">.</span></h1><p class="section-description">{{ config.description }}</p></div>
+    <span class="section-number" aria-hidden="true">0{{ loop.index if loop else "1" }}</span>
+  </header>
+  {% if totals %}
+  <section class="money-totals">
+    <div><span>VISIBLE CREDITS</span><strong>{{ currency }} {{ "{:,.2f}".format(totals.credit) }}</strong></div>
+    <div><span>VISIBLE DEBITS</span><strong>{{ currency }} {{ "{:,.2f}".format(totals.debit) }}</strong></div>
+  </section>
+  {% endif %}
+  <div class="module-layout {{ 'finance-module' if module == 'transactions' else '' }}">
+    <section class="panel editor-panel">
+      {% if module == "transactions" and not record %}
+      <details class="quick-entry" id="quick-add" {% if not records %}open{% endif %}>
+        <summary><span>＋</span> Add a credit or debit <span class="quick-entry-hint">Quick entry</span></summary>
+        <div class="quick-entry-content">
+      {% endif %}
+      <div class="panel-heading"><div><p class="eyebrow">{{ "UPDATE THIS ITEM" if record else ("QUICK MONEY ENTRY" if module == "transactions" else "MAKE A NEW ONE") }}</p><h2>{{ "Edit" if record else ("Add transaction" if module == "transactions" else "Add " ~ config.title.rstrip("s")) }}<span class="period">.</span></h2></div></div>
+      <form method="post" action="{{ form_action }}" class="stack-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% for field in config.fields %}
+          {% set name, label, kind = field[0], field[1], field[2] %}
+          {% set required = field[3] %}
+          {% set value = record.get(name, "") %}
+          {% if kind == "checkbox" %}
+          <label class="check-label"><input type="checkbox" name="{{ name }}" {% if value %}checked{% endif %}> {{ label }}</label>
+          {% else %}
+          <label>{{ label }}
+            {% if kind == "textarea" %}
+            <textarea name="{{ name }}" rows="3" {% if required %}required{% endif %}>{{ value|join("\n") if value is iterable and value is not string else value }}</textarea>
+            {% elif kind == "select" %}
+            <select name="{{ name }}" {% if required %}required{% endif %}>
+              {% for option in field[4] %}<option value="{{ option }}" {% if value == option or (not value and loop.first) %}selected{% endif %}>{% if name == "kind" and option == "Credit" %}↗ Credit — money in{% elif name == "kind" and option == "Debit" %}↘ Debit — money out{% else %}{{ option }}{% endif %}</option>{% endfor %}
+            </select>
+            {% elif kind == "money" %}
+            <input type="number" name="{{ name }}" min="0" step="0.01" value="{{ value }}" {% if required %}required{% endif %}>
+            {% elif kind == "number" %}
+            <input type="number" name="{{ name }}" min="0" max="100" step="1" value="{{ value if value != '' else 0 }}" {% if required %}required{% endif %}>
+            {% else %}
+            <input type="{{ kind }}" name="{{ name }}" value="{{ value }}" {% if required %}required{% endif %}>
+            {% endif %}
+          </label>
+          {% endif %}
+        {% endfor %}
+        <button class="button button-dark button-wide focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink" type="submit">{{ "Save changes" if record else "Save" }} <span aria-hidden="true">↗</span></button>
+        {% if record %}<a class="text-link cancel-link" href="{{ url_for('main.collection_page', module=module) }}">Cancel editing</a>{% endif %}
+      </form>
+      {% if module == "transactions" and not record %}
+        </div>
+      </details>
+      {% endif %}
+      {% if module in ["transactions", "budgets", "goals", "accounts"] %}
+      <div class="subnav"><p class="eyebrow">MONEY TOOLKIT</p><a href="{{ url_for('main.collection_page', module='transactions') }}">↗ Transactions</a><a href="{{ url_for('main.collection_page', module='budgets') }}">🎯 Budgets</a><a href="{{ url_for('main.collection_page', module='goals') }}">🌱 Savings goals</a><a href="{{ url_for('main.collection_page', module='accounts') }}">🏦 Accounts & wallets</a></div>
+      {% endif %}
+    </section>
+    {% if not record %}
+    <section class="panel records-panel">
+      <div class="panel-heading"><div><p class="eyebrow">YOUR PERSONAL RECORD</p><h2>{{ config.title }}<span class="period">.</span></h2></div><span class="record-count">{{ records|length }} shown</span></div>
+      <form class="filter-form" method="get">
+        <label class="search-label"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ query }}" placeholder="Search {{ config.title|lower }}…" aria-label="Search {{ config.title }}"></label>
+        {% if config.filter %}<label class="filter-label"><span class="sr-only">Filter by {{ config.filter[1] }}</span><select name="filter" onchange="this.form.submit()"><option value="">All {{ config.title|lower }}</option>{% for option in config.filter[2] %}<option value="{{ option }}" {% if selected_filter == option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>{% endif %}
+        {% if view_mode %}
+        <label class="period-control"><span class="sr-only">View period</span><select name="view">{% for option in view_options %}<option value="{{ option }}" {% if view_mode == option %}selected{% endif %}>{{ option|capitalize }}</option>{% endfor %}</select></label>
+        <label class="date-control"><span class="sr-only">Anchor date</span><input type="date" name="date" value="{{ selected_date }}"></label>
+        {% endif %}
+        <button class="button button-outline" type="submit">Search</button>
+      </form>
+      {% if records %}
+      <div class="table-wrap"><table><thead><tr>{% for column, label in config.columns %}<th scope="col">{{ label }}</th>{% endfor %}<th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody>{% for record in records %}<tr>
+        {% for column, label in config.columns %}<td>{% if column == "progress" %}<span class="progress-label">{{ record.get(column, 0) }}%</span><span class="progress-track"><span style="width: {{ record.get(column, 0) }}%"></span></span>{% else %}{{ record.get(column, "—") or "—" }}{% endif %}</td>{% endfor %}
+        <td class="row-actions"><a href="{{ url_for('main.edit_record', module=module, record_id=record._id) }}">Edit</a><form method="post" action="{{ url_for('main.delete_record', module=module, record_id=record._id) }}" data-confirm="Delete this item? This cannot be undone."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="delete-link">Delete</button></form></td>
+      </tr>{% endfor %}</tbody></table></div>
+      {% else %}<div class="empty-state"><span class="empty-star">{{ "💸" if module == "transactions" else "✳" }}</span><h3>No {{ config.title|lower }} here yet.</h3><p>Start with one small entry. You can edit or remove it any time.</p>{% if module == "transactions" %}<a class="button button-dark" href="#quick-add">＋ Add your first transaction</a>{% endif %}</div>{% endif %}
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -90,6 +90,15 @@ class AppFlowTests(unittest.TestCase):
             self.assertNotIn(b"Reminders", response.data)
             self.assertNotIn(b"Work projects", response.data)
 
+    def test_static_assets_are_available(self):
+        response = self.client.get("/static/css/build.css")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"--paper:", response.data)
+        response.close()
+        response = self.client.get("/static/js/app.js")
+        self.assertEqual(response.status_code, 200)
+        response.close()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "build:css": "tailwindcss -i ./static/css/app.css -o ./static/css/build.css --minify"
+    "build:css": "tailwindcss -i ./static/css/app.css -o ./static/css/build.css --minify && node scripts/copy-static.js"
   },
   "devDependencies": {
     "tailwindcss": "^3.4.17"
